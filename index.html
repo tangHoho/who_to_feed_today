@@ -630,7 +630,7 @@ Object.values(R.farms).forEach(fm=>fm.fish.forEach(f=>{if(f.acc==='scarf'){f.acc
 if(R.cur&&!R.farms[R.cur.farm])R.cur=null;
 let D=R.cur?R.farms[R.cur.farm]:(R.farms[R.joined[0]?.farm]||blankFarm());
 if(R.cur)D.viewer=R.cur.viewer;
-const APP_VER='v1.21.0';
+const APP_VER='v1.21.1';
 const bodyOf=x=>JSON.stringify(Object.assign({},x,{updatedAt:0,syncUid:0}));let lastBody=bodyOf(R);
 const BKEY='feedwho-backups';
 function getBackups(){try{return JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){return[]}}
@@ -2120,10 +2120,10 @@ try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.de
 setTimeout(()=>Upd.check(true),3000);setInterval(()=>Upd.check(),5*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Upd.check()});
 
-/* ---------- 進化動畫（約 30 秒，數碼寶貝風）：資料流 → 白色剪影旋轉 → 新舊形態閃爍 → 光繭 → 閃光 → 新形態登場 ---------- */
+/* ---------- 進化動畫（約 20 秒，數碼寶貝風）：資料流 → 白色剪影旋轉 → 新舊形態閃爍 → 光繭 → 閃光 → 新形態登場 ---------- */
 const EVO={on:false,
   play(f,from,to,done){if(this.on)return;this.on=true;window.__evo=true;try{BGM.stop();AMB.stop()}catch(e){}
-    const D0=reduced?6:30,S=reduced?D0/30:1;/* 時間軸以 30 秒為基準，減少動態時壓縮 */
+    const D0=reduced?6:20,S=D0/30;/* 時間軸以 30 秒為基準寫，實際播放壓縮成 20 秒（減少動態時 6 秒） */
     const wrap=document.createElement('div');wrap.className='evo-wrap';wrap.innerHTML='<canvas></canvas><button class="evo-skip" type="button">略過 ›</button><div class="evo-tap" hidden>點一下繼續</div>';document.body.appendChild(wrap);
     const cv=wrap.querySelector('canvas'),off=document.createElement('canvas'),ox=off.getContext('2d');
     const col=f.color||'#F2994A',name=f.name||'';
@@ -2188,7 +2188,7 @@ const EVO={on:false,
       wrap.querySelector('.evo-tap').hidden=t<26.5;
       raf=requestAnimationFrame(frame)};
     raf=requestAnimationFrame(frame)},
-  /* 30 秒配樂：低鳴 → 上行琶音 → 心跳加速 → 上升音 → 爆發 → 號角 */
+  /* 配樂（依時間軸壓縮成 20 秒）：低鳴 → 上行琶音 → 心跳加速 → 上升音 → 爆發 → 號角 */
   audio(S,reveal){const a=SFX.ac();if(!a||!SFX.on())return {stop(){}};const out=a.createGain();out.gain.value=(R.sfxVol??.7)*.9;out.connect(a.destination);const T=a.currentTime+.05,at=s=>T+(reveal?s-24.6:s)*S;
     const osc=(f,s,d,{type='sine',v=.1,att=.02,f1}={})=>{if(reveal&&s<24.5)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,at(s));if(f1)o.frequency.exponentialRampToValueAtTime(f1,at(s+d));g.gain.setValueAtTime(.0001,at(s));g.gain.exponentialRampToValueAtTime(v,at(s)+att*S);g.gain.exponentialRampToValueAtTime(.0001,at(s+d));o.connect(g).connect(out);o.start(at(s));o.stop(at(s+d)+.05)};
     const noise=(s,d,{f0=800,f1=4000,v=.1,type='bandpass'}={})=>{if(reveal&&s<24.5)return;const n=Math.floor(a.sampleRate*d*S)+1,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const src=a.createBufferSource();src.buffer=b;const fl=a.createBiquadFilter();fl.type=type;fl.Q.value=.8;fl.frequency.setValueAtTime(f0,at(s));fl.frequency.exponentialRampToValueAtTime(f1,at(s+d));const g=a.createGain();g.gain.setValueAtTime(.0001,at(s));g.gain.linearRampToValueAtTime(v,at(s+d*.85));g.gain.exponentialRampToValueAtTime(.0001,at(s+d));src.connect(fl).connect(g).connect(out);src.start(at(s));src.stop(at(s+d)+.05)};
