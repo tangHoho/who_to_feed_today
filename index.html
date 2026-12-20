@@ -630,7 +630,7 @@ Object.values(R.farms).forEach(fm=>fm.fish.forEach(f=>{if(f.acc==='scarf'){f.acc
 if(R.cur&&!R.farms[R.cur.farm])R.cur=null;
 let D=R.cur?R.farms[R.cur.farm]:(R.farms[R.joined[0]?.farm]||blankFarm());
 if(R.cur)D.viewer=R.cur.viewer;
-const APP_VER='v1.21.1';
+const APP_VER='v1.21.2';
 const bodyOf=x=>JSON.stringify(Object.assign({},x,{updatedAt:0,syncUid:0}));let lastBody=bodyOf(R);
 const BKEY='feedwho-backups';
 function getBackups(){try{return JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){return[]}}
@@ -1813,7 +1813,7 @@ function openFish(id,keepEdit){curFish=id;
     <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">${isAdmin()?'<span style="font-size:12px;color:var(--muted);width:100%">所在魚池（點一下加入或搬出）</span>':''}${isAdmin()?D.ponds.map(q=>`<button class="chip" style="padding:3px 10px;font-size:13px" data-fishpond="${f.id}:${q.id}" aria-pressed="${pondsOf(f).includes(q.id)}"><span class="dot" style="background:${q.color}"></span>${esc(q.name)}${pondsOf(f).includes(q.id)?' ✓':''}</button>`).join(''):pondsOf(f).map(pondById).filter(Boolean).map(q=>`<span class="chip" style="padding:3px 10px;font-size:13px"><span class="dot" style="background:${q.color}"></span>${esc(q.name)}</span>`).join('')}<span class="badge">${LEVELS[f.level]}</span>${own?'<span class="badge">這是你</span>':''}</div>
     <div class="hero-wrap"><canvas class="hero-fish" id="heroFish" aria-label="${esc(f.name)} 的樣子"></canvas>${has3D?`<div class="seg mini hero-seg" role="group" aria-label="預覽方式"><button data-dexmode="2d" aria-pressed="${dexMode==='2d'}">2D</button><button data-dexmode="3d" aria-pressed="${dexMode==='3d'}">3D</button></div>`:''}</div>${use3DPreview()?'<p style="font-size:12px;color:var(--muted);text-align:center;margin:-6px 0 10px">左右拖曳可以轉一圈看看</p>':''}
     ${isAdmin()?`<div class="row" style="align-items:center;margin-bottom:12px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted)">邀請碼</span><span class="code">${f.code}</span><button class="btn ghost small" data-copy="${f.code}">複製邀請連結</button></div>`:''}
-    ${canEvolve(f)&&canEdit(f)?`<button class="btn" style="width:100%" data-evolve="${f.id}">可以進化了，登大人？</button>`:''}
+    ${canEvolve(f)&&canEdit(f)?`<button class="btn" style="width:100%" data-evolve="${f.id}">可以進化了，登大人？</button>`:''}${f.level>0&&isAdmin()?`<button class="btn ghost small mt" style="width:100%" data-evoreplay="${f.id}">✨ 重看進化動畫（${LEVELS[f.level-1]} ▸ ${LEVELS[f.level]}）</button>`:''}
     <div class="stats"><div class="stat"><div class="k">飽足感</div><div class="v" style="color:${satColor(s)}">${s}% · ${satLabel(s)}</div><div class="bar"><i style="width:${s}%;background:${satColor(s)}"></i></div></div><div class="stat"><div class="k">上次見面</div><div class="v">${lastMet(f)?fmtDate(lastMet(f)):'還沒約過'}</div>${lastMet(f)?`<div class="k">${daysSince(f)} 天前</div>`:''}</div><div class="stat"><div class="k">約過</div><div class="v">${f.meets} 次</div></div><div class="stat"><div class="k">下一級</div><div class="v">${f.level>=4?'已是魚王':nxt>0?`還差 ${nxt} 次`:'已達標'}</div></div></div>
     <h2 class="sec">小檔案</h2>${prof}
     ${style}
@@ -1942,6 +1942,7 @@ document.addEventListener('click',ev=>{
   if('saveevt' in d){saveEvent(d.saveevt);return}
   if(d.delevt){if(b.dataset.armed){D.events=D.events.filter(x=>x.id!==d.delevt);delete D.notes[d.delevt];save();closeSheet();renderAll();toast('行程已刪除')}else{b.dataset.armed='1';b.textContent='再點一次確定刪除'}return}
   if(d.evolve){promptEvolve(d.evolve);return}
+  if(d.evoreplay){const f=fishById(d.evoreplay);if(f&&f.level>0){closeSheet();EVO.play(f,f.level-1,f.level,()=>setTimeout(()=>openFish(f.id),300))}return}
   if(d.bgmstyle){const k=d.bgmstyle;document.querySelectorAll('[data-bgmstyle]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bgmstyle===k));if(k==='off'){R.bgm=false;BGM.stop()}else{const changed=(R.bgmStyle||'fish')!==k;R.bgm=true;R.bgmStyle=k;if(changed&&BGM.playing){BGM.stop();setTimeout(()=>{BGM.wasOn=true;BGM.start()},450)}else{BGM.wasOn=true;BGM.start()}}save();return}
   if(b.id==='bgmToggle'){R.bgm=R.bgm===false;save();b.setAttribute('aria-pressed',R.bgm!==false);b.querySelector('.mmuted').textContent=R.bgm!==false?'開':'關';if(R.bgm!==false){BGM.wasOn=true;BGM.start()}else BGM.stop();return}
   if(b.id==='ambToggle'){R.amb=R.amb===false;save();b.setAttribute('aria-pressed',R.amb!==false);b.querySelector('.mmuted').textContent=R.amb!==false?'開':'關';if(R.amb===false)AMB.stop();return}
